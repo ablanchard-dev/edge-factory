@@ -1,9 +1,9 @@
 <picture>
-  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/motion/edge-factory-mobile.gif">
-  <img src="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/motion/edge-factory.gif" alt="Edge Factory · An array of 66 blocks, one per recorded verdict" width="100%">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/853e09f7b20396080fbace644822a79ba9302100/assets/motion-hd/edge-factory-mobile.gif">
+  <img src="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/853e09f7b20396080fbace644822a79ba9302100/assets/motion-hd/edge-factory.gif" alt="Edge Factory · An array of 66 blocks, one per recorded verdict" width="100%">
 </picture>
 
-<sub>[DXT Research](https://github.com/ablanchard-dev) &nbsp; / &nbsp; Quantitative research &nbsp; · &nbsp; [3D animation](https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/motion/edge-factory.gif) &nbsp; · &nbsp; [Still image](https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/titanium/edge-factory.jpg)</sub>
+<sub>[DXT Research](https://github.com/ablanchard-dev) &nbsp; / &nbsp; Quantitative research &nbsp; · &nbsp; [3D animation](https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/853e09f7b20396080fbace644822a79ba9302100/assets/motion-hd/edge-factory.gif) &nbsp; · &nbsp; [Still image](https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/titanium/edge-factory.jpg)</sub>
 
 [What it does](#what-it-does) &nbsp; · &nbsp; [Run](#run) &nbsp; · &nbsp; [Layout](#layout)
 
