@@ -1,9 +1,13 @@
-# edge-factory
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/motion/edge-factory-mobile.gif">
+  <img src="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/motion/edge-factory.gif" alt="Edge Factory · An array of 66 blocks, one per recorded verdict" width="100%">
+</picture>
 
-A **systematic edge-validation machine** for quantitative trading research. It
-generates candidate strategies, backtests them with realistic costs, and runs them
-through a rigorous statistical **critic** whose entire purpose is to **kill false
-edges before you ever believe in them**.
+<sub>[DXT Research](https://github.com/ablanchard-dev) &nbsp; / &nbsp; Quantitative research &nbsp; · &nbsp; [3D animation](https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/motion/edge-factory.gif) &nbsp; · &nbsp; [Still image](https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/titanium/edge-factory.jpg)</sub>
+
+[What it does](#what-it-does) &nbsp; · &nbsp; [Run](#run) &nbsp; · &nbsp; [Layout](#layout)
+
+Edge Factory generates trading hypotheses, simulates their costs and tests whether the apparent edge survives statistical scrutiny. Each block in the animation represents a recorded verdict.
 
 > ⚠️ **The honest headline:** across the hypotheses it judged (66 verdicts are recorded in
 > the committed research files), this machine found **no
