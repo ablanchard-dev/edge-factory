@@ -21,6 +21,26 @@ Edge Factory generates trading hypotheses, simulates their costs and tests wheth
 > single hypothesis ever comes back `pass: True` — in which case this paragraph has to be
 > rewritten. A good result that leaves the README lying is still a README that lies.
 
+<details>
+<summary><strong>How a hypothesis earns a verdict</strong> · Diagram and example</summary>
+
+```mermaid
+flowchart TD
+A[Candidate strategy] --> B[Backtest with costs]
+B --> C[Statistical checks]
+C --> D[Recorded verdict]
+D --> E[README consistency test]
+classDef core fill:#191920,stroke:#FF509E,color:#FFF7FB
+class E core
+```
+
+Pick one rejection in [FINDINGS.md](FINDINGS.md). Look at which checks ran before interpreting the verdict. A check that needs a trial matrix may be absent from a run.
+
+**Suggested next check**  
+After adding a verdict, run `test_readme_promises.py` and reconcile the headline with the committed evidence.
+
+</details>
+
 ## What it does
 
 - **Generates hypotheses** — a systematic generator plus an optional LLM agent that
@@ -114,3 +134,9 @@ FINDINGS.md                # tested hypotheses & refutations
 ---
 
 *Solo project — autodidact. The deliverable is the machine and the discipline, not a P&L.*
+
+---
+
+<a href="https://github.com/ablanchard-dev"><img width="100%" src="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/edb1c33353f4785d3991c06272c768fb8bdbb7b2/assets/motion-hd/signature.gif" alt="DXT Research · Alexandre Blanchard"></a>
+
+[Profile](https://github.com/ablanchard-dev) &nbsp; / &nbsp; [DexterioBOT](https://github.com/ablanchard-dev/dexterio#readme) &nbsp; · &nbsp; [HyperDex](https://github.com/ablanchard-dev/hyperdex#readme) &nbsp; / &nbsp; [All repositories](https://github.com/ablanchard-dev?tab=repositories)
