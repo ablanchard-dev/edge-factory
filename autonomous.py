@@ -29,10 +29,14 @@ def _bt(bars: List[Bar], posfn: Callable[[List[float]], int],
     return rets
 
 
+WARMUP_BARS = 300  # les fenêtres du DSL ne sont pas exposées par build_signal
+
+
 def _portfolio(symbol_bars, posfn, taker_bps, lo, hi) -> List[float]:
     per = {}
+    start = max(0, lo - WARMUP_BARS)  # passé pour le signal, pas pour le PnL
     for bars in symbol_bars.values():
-        for t, v in enumerate(_bt(bars[lo:hi], posfn, taker_bps)):
+        for t, v in enumerate(_bt(bars[start:hi], posfn, taker_bps)[lo - start:]):
             per.setdefault(t, []).append(v)
     return [statistics.mean(per[t]) for t in sorted(per)]
 

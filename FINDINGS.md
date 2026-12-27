@@ -58,13 +58,22 @@ une famille = une fabrique `make_*_hunter` dans `hunters.py`. Modules : `hunt.py
 
 ## Log des réfutations (~20, toutes propres)
 
+> **Correction du 28/12/2026.** Deux défauts du harnais touchaient ces verdicts :
+> 1. *Pas d'historique à l'entrée du test* : les signaux cross-sectional, lead-lag et per-symbol
+>    repartaient de zéro à la coupe, donc le portefeuille restait vide `lookback` barres.
+> 2. *Benchmark décalé d'une barre* pour les familles `exec_lag=1` : la stratégie gagne
+>    [i+1, i+2], le benchmark était lu sur [i, i+1]. Le test beta-neutral voyait beta≈0
+>    même pour du beta pur ; les beta et t_alpha publiés de ces familles sont à relire ainsi.
+>
+> Les verdicts ci-dessous datent d'AVANT la correction et n'ont pas été rejoués.
+
 | # | Angle | Verdict |
 |---|---|---|
 | 1-3 | Copy-trading HL (sélection-perf ×3) | beta/lottery/look-ahead, Spearman≈0 OOS |
 | 4 | ICT/SMC (Dexterio) | no edge |
 | 5-6 | Momentum/mean-rev/breakout per-symbol (HL+actions) | = beta déguisé |
 | 7 | New-listing momentum HL | univers trop mince (N=2) |
-| 8-11 | Cross-sectional 12m momentum (24→215 noms S&P600) | test décisif `xsm_120_0.33` : t_alpha=−0.44, DSR=0.27 (seuil 0.95), sous-seuil (PBO non persisté — matrices CSCV gitignored, `pbo`=null dans les records) |
+| 8-11 | Cross-sectional 12m momentum (24→215 noms S&P600) | **NON CONCLUANT (corrigé le 28/12/2026)** : t_alpha=−0.44, DSR=0.27, mais la tranche de test était passée sans historique → ~30 jours investis sur 150 (lookback 120). À relancer (PBO non persisté) |
 | 12 | Cross-sectional reversion HL daily | t=0.72 faible |
 | 13 | Funding carry cross-sectional (price-exposé) | t=−2.5 à −3.5 (squeeze) |
 | 14a | Funding carry **delta-neutral** | PASS idéalisé → CASSÉ au cost-stress (mirage basse-vol) |

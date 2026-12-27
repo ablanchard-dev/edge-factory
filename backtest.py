@@ -52,9 +52,9 @@ def oos_edge_test(symbol_bars, bench_bars, lookbacks, taker_bps,
     # portefeuille equal-weight : moyenne des returns par période, par lookback
     def portfolio_rets(lb, lo, hi):
         per_period = {}
+        start = max(0, lo - lb - 1)  # passé pour le signal, pas pour le PnL
         for bars in symbol_bars.values():
-            seg = bars[lo:hi]
-            r = backtest_symbol(seg, lb, taker_bps)
+            r = backtest_symbol(bars[start:hi], lb, taker_bps)[lo - start:]
             for t, val in enumerate(r):
                 per_period.setdefault(t, []).append(val)
         return [statistics.mean(per_period[t]) for t in sorted(per_period)]

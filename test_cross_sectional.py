@@ -123,6 +123,25 @@ def test_judge_cross_sectional_beta_near_zero():
     assert abs(res[0]["gates"]["beta_neutral"]["beta"]) < 0.5  # ~ market-neutral
 
 
+def test_oos_window_is_fully_invested():
+    # 500 jours, coupe à 350, lookback 120 : la tranche nue laissait 120 jours à plat.
+    rng = random.Random(1)
+    sb = {}
+    for j in range(12):
+        px = [100.0]
+        for _ in range(499):
+            px.append(px[-1] * (1 + rng.gauss(0, 0.02)))
+        sb[f"S{j}"] = _bars(px)
+    naked = xs.cross_sectional_backtest({s: b[350:] for s, b in sb.items()},
+                                        "xs_momentum", {"lookback": 120}, 0.3, 5.0)
+    warm = xs.oos_backtest(sb, 350, 500, "xs_momentum", {"lookback": 120}, 0.3, 5.0)
+    assert sum(r != 0.0 for r in naked) == len(naked) - 120
+    assert len(warm) == len(naked) and all(r != 0.0 for r in warm)
+    # l'historique sert à décider, pas à compter des returns d'avant la coupe
+    full = xs.cross_sectional_backtest(sb, "xs_momentum", {"lookback": 120}, 0.3, 5.0)
+    assert warm[1:] == full[351:]
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     fails = 0

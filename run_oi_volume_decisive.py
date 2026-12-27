@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coinalyze as cz
 import oi_volume_signal as ov
 import universe as U
-from adapter import Bar, returns_from_bars
+from adapter import Bar, held_bench_returns
 from verdict import evaluate_edge
 from app.services.hl_api.info_client import InfoClient
 
@@ -74,7 +74,7 @@ def main():
     n_trials = len(specs)
     n = len(common)
     cut = int(n * 0.7)
-    bench_te = returns_from_bars(btc[cut:n])
+    bench_te = held_bench_returns(btc, cut, n, exec_lag=1)
 
     def portfolio(thr, win, lo, hi):
         series = []

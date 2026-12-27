@@ -71,8 +71,10 @@ unrealistic fills. edge-factory was built to make self-deception *hard*. Roughly
 dozen strategy families (copy-trading, technical, new-listing, cross-sectional
 momentum/reversal, lead-lag, funding…) were all refuted by the critic — including a
 cross-sectional 12-month-momentum signal that looked promising in early hand-picked
-runs but collapsed on a clean decisive test over the real S&P 600 universe
-(`xsm_120_0.33` in `_xs_research.json`: t_alpha=-0.44, DSR=0.27 vs the 0.95 gate).
+runs and then failed on the real S&P 600 universe (`xsm_120_0.33` in
+`_xs_research.json`: t_alpha=-0.44, DSR=0.27 vs the 0.95 gate). **That last verdict is
+inconclusive**: the test slice had no price history, so the portfolio was invested on only
+~30 of 150 days. The harness is fixed; the recorded verdicts predate the fix (see FINDINGS).
 The CSCV/PBO matrices for that run are gitignored, so only the gate outputs are
 persisted (`pbo` is `null` in the committed records).
 

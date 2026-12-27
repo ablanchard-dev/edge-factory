@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coinalyze as cz
 import oi_xs
 import universe as U
-from adapter import Bar, returns_from_bars
+from adapter import Bar, held_bench_returns
 from verdict import evaluate_edge
 from app.services.hl_api.info_client import InfoClient
 
@@ -73,7 +73,7 @@ def main():
     n_trials = len(specs)  # vraie largeur multiple-testing (déflation DSR honnête)
     n = min(len(b) for b in sb.values())
     cut = int(n * 0.7)
-    bench_te = returns_from_bars(btc[cut:n])
+    bench_te = held_bench_returns(btc, cut, n, exec_lag=1)
 
     print(f"\n=== OI-DIVERGENCE CROSS-SECTIONAL — grille {n_trials} specs (durci, "
           f"n_trials={n_trials}) ===", flush=True)

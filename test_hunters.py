@@ -134,6 +134,20 @@ def test_hunter_deterministic():
     assert a["strat"] == b["strat"]
 
 
+def test_pure_beta_is_seen_by_the_judge():
+    # Une stratégie toujours longue n'est QUE du beta. Avec exec_lag=1 et un benchmark
+    # décalé d'une barre, la régression trouvait beta≈0 : le beta déguisé passait inaperçu.
+    from critic import beta_neutral_alpha
+    from adapter import returns_from_bars
+    bars = _trend_bars(400, 0.001, seed=5)
+    liq = [-1.0 - (i % 7) for i in range(400)]
+    out = H.make_liq_spike_hunter(bars, liq, z_window=5, z_threshold=0.0,
+                                  taker_bps=0.0, slippage_bps=0.0)()
+    assert beta_neutral_alpha(out["strat"], out["bench"])["beta"] > 0.9
+    shifted = returns_from_bars(bars)[:len(out["strat"])]
+    assert abs(beta_neutral_alpha(out["strat"], shifted)["beta"]) < 0.3
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     fails = 0

@@ -14,7 +14,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seasonality as sz
 import universe as U
-from adapter import Bar, returns_from_bars
+from adapter import Bar, held_bench_returns
 from verdict import evaluate_edge
 from app.services.hl_api.info_client import InfoClient
 
@@ -46,7 +46,7 @@ def main():
     n_trials = len(MIN_ABS)
     n = len(common)
     cut = int(n * 0.7)
-    bench_te = returns_from_bars(btc[cut:n])
+    bench_te = held_bench_returns(btc, cut, n, exec_lag=1)
 
     def portfolio(min_abs):
         series = [sz.seasonality_returns(bars[s], train_frac=0.7, taker_bps=U.TAKER_BPS,

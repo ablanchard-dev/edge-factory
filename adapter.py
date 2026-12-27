@@ -47,6 +47,17 @@ class VenueAdapter(ABC):
         """Série du benchmark de la venue (ex: BTC) pour le test beta-neutral."""
 
 
+def held_bench_returns(bench_bars: List[Bar], cut: int, n: int,
+                       exec_lag: int) -> List[float]:
+    """Benchmark sur la période DÉTENUE par les décisions cut, cut+1, ...
+
+    Une décision au close i est remplie à i+exec_lag et gagne [i+lag, i+1+lag]. Comparer
+    ce return à celui du benchmark sur [i, i+1] décale les deux séries d'une barre : la
+    régression voit beta≈0 même pour une stratégie qui n'est QUE du beta.
+    """
+    return returns_from_bars(bench_bars[cut + exec_lag:n])
+
+
 def returns_from_bars(bars: List[Bar]) -> List[float]:
     """Returns pct entre closes consécutifs. [] si <2 barres ou prix nul."""
     out = []

@@ -67,8 +67,10 @@ def _bt_symbol(bars: List[Bar], fn, params, taker_bps: float) -> List[float]:
 
 def _portfolio(symbol_bars, fn, params, taker_bps, lo, hi) -> List[float]:
     per: Dict[int, list] = {}
+    start = max(0, lo - params["lookback"] - 1)  # passé pour le signal, pas pour le PnL
     for bars in symbol_bars.values():
-        for t, v in enumerate(_bt_symbol(bars[lo:hi], fn, params, taker_bps)):
+        rets = _bt_symbol(bars[start:hi], fn, params, taker_bps)[lo - start:]
+        for t, v in enumerate(rets):
             per.setdefault(t, []).append(v)
     return [statistics.mean(per[t]) for t in sorted(per)]
 

@@ -16,7 +16,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import liq_spike as ls
 import permutation as pm
-from adapter import Bar, returns_from_bars
+from adapter import Bar, held_bench_returns
 from verdict import evaluate_edge
 
 import httpx
@@ -68,7 +68,7 @@ def main():
         print("   trop peu de trades — non concluant (data 30j courte).", flush=True)
         return
 
-    bench = returns_from_bars(bars)
+    bench = held_bench_returns(bars, 0, len(bars), exec_lag=1)
     m = min(len(strat), len(bench))
 
     def strat_fn(bbs):

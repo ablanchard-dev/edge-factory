@@ -13,7 +13,7 @@ import statistics
 from typing import Dict, List
 
 import costs as _costs
-from adapter import Bar, returns_from_bars
+from adapter import Bar, held_bench_returns
 from verdict import _stats, evaluate_edge
 
 
@@ -80,6 +80,23 @@ def cross_sectional_backtest(symbol_bars: Dict[str, List[Bar]], feature: str,
     return rets
 
 
+def oos_backtest(symbol_bars: Dict[str, List[Bar]], cut: int, n: int, feature: str,
+                 params: dict, top_frac: float, taker_bps: float,
+                 slippage_bps: float = 0.0, borrow_bps_annual: float = 0.0,
+                 exec_lag: int = 1) -> List[float]:
+    """Returns des seules décisions [cut, n), avec l'historique passé pour la feature.
+
+    Passer la tranche b[cut:n] nue laissait la feature sans passé : avec lookback=120
+    et 150 barres de test, le portefeuille restait vide 120 jours et le verdict
+    « décisif » portait sur ~30 jours. Le passé fourni ici précède `cut` : il sert à
+    décider, jamais à compter un return.
+    """
+    start = max(0, cut - params["lookback"] - 1)
+    sliced = {s: b[start:n] for s, b in symbol_bars.items()}
+    return cross_sectional_backtest(sliced, feature, params, top_frac, taker_bps,
+                                    slippage_bps, borrow_bps_annual, exec_lag)[cut - start:]
+
+
 def _sharpe(xs_):
     if len(xs_) < 2:
         return 0.0
@@ -94,8 +111,7 @@ def judge_cross_sectional(symbol_bars, bench_bars, specs, taker_bps,
     n = min(len(b) for b in symbol_bars.values())
     cut = int(n * train_frac)
     train_bars = {s: b[:cut] for s, b in symbol_bars.items()}
-    test_bars = {s: b[cut:n] for s, b in symbol_bars.items()}
-    bench_test = returns_from_bars(bench_bars[cut:n])
+    bench_test = held_bench_returns(bench_bars, cut, n, exec_lag)
     n_trials = len(specs)
 
     train_sh = []
@@ -111,9 +127,9 @@ def judge_cross_sectional(symbol_bars, bench_bars, specs, taker_bps,
     results = []
     for sp, tsh in zip(specs, train_sh):
         p = sp["signal"]["params"]
-        test = cross_sectional_backtest(test_bars, sp["signal"]["type"], p,
-                                        p.get("top_frac", 0.3), taker_bps,
-                                        slippage_bps, borrow_bps_annual, exec_lag)
+        test = oos_backtest(symbol_bars, cut, n, sp["signal"]["type"], p,
+                            p.get("top_frac", 0.3), taker_bps,
+                            slippage_bps, borrow_bps_annual, exec_lag)
         m = min(len(test), len(bench_test))
         v = evaluate_edge(test[:m], bench_test[:m],
                           n_trials=n_trials, sr_variance=sr_var)
@@ -129,12 +145,11 @@ def cross_sectional_pbo(symbol_bars, specs, taker_bps, train_frac=0.7, S=8,
     test). Complète le CRITIC : sélectionner la meilleure hypothèse overfit-t-il ?"""
     n = min(len(b) for b in symbol_bars.values())
     cut = int(n * train_frac)
-    test_bars = {s: b[cut:n] for s, b in symbol_bars.items()}
     cols = []
     for sp in specs:
         p = sp["signal"]["params"]
-        cols.append(cross_sectional_backtest(
-            test_bars, sp["signal"]["type"], p, p.get("top_frac", 0.3),
+        cols.append(oos_backtest(
+            symbol_bars, cut, n, sp["signal"]["type"], p, p.get("top_frac", 0.3),
             taker_bps, slippage_bps, borrow_bps_annual, exec_lag))
     if len(cols) < 2:
         return float("nan")

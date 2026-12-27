@@ -13,7 +13,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lead_lag as ll
-from adapter import Bar, returns_from_bars
+from adapter import Bar, held_bench_returns
 from verdict import _stats, evaluate_edge
 from app.services.hl_api.info_client import InfoClient
 
@@ -60,7 +60,7 @@ def main():
 
     train_sh = [_stats._sharpe(run(sp, 0, cut, SLIPPAGE_BPS)) for sp in specs]
     sr_var = max(statistics.pvariance(train_sh) if len(train_sh) > 1 else 0.05, 1e-4)
-    bench_te = returns_from_bars(btc[cut:n])
+    bench_te = held_bench_returns(btc, cut, n, exec_lag=1)
 
     cols = []
     print(f"\n=== LEAD-LAG BTC→alts HL — taker {TAKER_BPS}+slip {SLIPPAGE_BPS}bps "

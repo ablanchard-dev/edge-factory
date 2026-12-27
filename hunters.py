@@ -18,7 +18,7 @@ import lead_lag as ll
 import liq_spike as ls
 import oi_signal as oi
 import permutation as perm
-from adapter import Bar, returns_from_bars
+from adapter import Bar, held_bench_returns
 
 Hunter = Callable[[], Dict]
 
@@ -29,16 +29,18 @@ def make_cross_sectional_hunter(symbol_bars: Dict[str, List[Bar]],
                                 slippage_bps: float = 5.0, n_trials: int = 1,
                                 sr_variance: float = 0.05, train_frac: float = 0.7,
                                 exec_lag: int = 1, permutations: int = 0) -> Hunter:
-    def run(bars):
-        return xs.cross_sectional_backtest(bars, feature, params, top_frac,
-                                           taker_bps, slippage_bps, exec_lag=exec_lag)
-
     def hunter() -> Dict:
         n = min(len(b) for b in symbol_bars.values())
         cut = int(n * train_frac)
-        test_bars = {s: b[cut:n] for s, b in symbol_bars.items()}
+        start = max(0, cut - params["lookback"] - 1)  # passé pour la feature
+        test_bars = {s: b[start:n] for s, b in symbol_bars.items()}
+
+        def run(bars):
+            return xs.oos_backtest(bars, cut - start, n - start, feature, params, top_frac,
+                                   taker_bps, slippage_bps, exec_lag=exec_lag)
+
         strat = run(test_bars)
-        bench = returns_from_bars(bench_bars[cut:n])
+        bench = held_bench_returns(bench_bars, cut, n, exec_lag)
         m = min(len(strat), len(bench))
         out = {"strat": strat[:m], "bench": bench[:m],
                "n_trials": n_trials, "sr_variance": sr_variance}
@@ -75,7 +77,7 @@ def make_funding_carry_hunter(funding_by_coin: Dict[str, List[float]],
         m = min(len(s) for s in series)
         strat = [sum(series[j][t] for j in range(len(series))) / len(series)
                  for t in range(m)]
-        bench = returns_from_bars(bench_bars[cut:n])
+        bench = held_bench_returns(bench_bars, cut, n, exec_lag)
         mm = min(len(strat), len(bench))
         return {"strat": strat[:mm], "bench": bench[:mm],
                 "n_trials": n_trials, "sr_variance": sr_variance}
@@ -91,7 +93,7 @@ def make_liq_spike_hunter(bars: List[Bar], net_liq: List[float],
         strat = ls.liq_spike_returns(bars, net_liq, z_window=z_window,
                                      z_threshold=z_threshold, taker_bps=taker_bps,
                                      slippage_bps=slippage_bps, exec_lag=exec_lag)
-        bench = returns_from_bars(bars)
+        bench = held_bench_returns(bars, 0, len(bars), exec_lag)
         m = min(len(strat), len(bench))
         return {"strat": strat[:m], "bench": bench[:m],
                 "n_trials": n_trials, "sr_variance": sr_variance}
@@ -109,7 +111,7 @@ def make_oi_divergence_hunter(bars: List[Bar], oi_series: List[float],
         strat = oi.oi_divergence_returns(bars, oi_series, window=window,
                                          threshold=threshold, taker_bps=taker_bps,
                                          slippage_bps=slippage_bps, exec_lag=exec_lag)
-        bench = returns_from_bars(bars)
+        bench = held_bench_returns(bars, 0, len(bars), exec_lag)
         m = min(len(strat), len(bench))
         return {"strat": strat[:m], "bench": bench[:m],
                 "n_trials": n_trials, "sr_variance": sr_variance}
@@ -125,15 +127,17 @@ def make_lead_lag_hunter(symbol_bars: Dict[str, List[Bar]], btc_bars: List[Bar],
     def hunter() -> Dict:
         n = min(min(len(b) for b in symbol_bars.values()), len(btc_bars))
         cut = int(n * train_frac)
-        sb = {s: b[cut:n] for s, b in symbol_bars.items()}
-        btc_test = btc_bars[cut:n]
+        start = max(0, cut - lookback - beta_window - 1)  # passé pour signal et beta
+        sb = {s: b[start:n] for s, b in symbol_bars.items()}
+        btc_test = btc_bars[start:n]
 
         def run(bars):
             return ll.lead_lag_backtest(bars, btc_test, lookback, top_frac,
-                                        taker_bps, slippage_bps, beta_window, exec_lag)
+                                        taker_bps, slippage_bps, beta_window,
+                                        exec_lag)[cut - start:]
 
         strat = run(sb)
-        bench = returns_from_bars(btc_test)
+        bench = held_bench_returns(btc_bars, cut, n, exec_lag)
         m = min(len(strat), len(bench))
         out = {"strat": strat[:m], "bench": bench[:m],
                "n_trials": n_trials, "sr_variance": sr_variance}

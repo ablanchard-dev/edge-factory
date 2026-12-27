@@ -12,7 +12,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import funding as fd
-from adapter import Bar, returns_from_bars
+from adapter import Bar, held_bench_returns
 from verdict import evaluate_edge
 from app.services.hl_api.info_client import InfoClient
 
@@ -65,7 +65,7 @@ def main():
     train_sh = [fd._sharpe(fd.funding_carry_backtest(pb_tr, fu_tr, tf, 4.5, 10.0))
                 for tf in variants]
     sr_var = max(statistics.pvariance(train_sh) if len(train_sh) > 1 else 0.05, 1e-4)
-    bench_te = returns_from_bars(btc[cut:])
+    bench_te = held_bench_returns(btc, cut, len(btc), exec_lag=1)
 
     print(f"\n=== HUNT FUNDING CARRY HL ({len(px)} perps) — {len(variants)} variantes ===",
           flush=True)
